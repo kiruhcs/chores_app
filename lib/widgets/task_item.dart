@@ -6,7 +6,7 @@ import '../provider/task_provider.dart';
 class TaskItem extends ConsumerWidget {
   final Task task;
 
-  const TaskItem({Key? key, required this.task}) : super(key: key);
+  const TaskItem({super.key, required this.task});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -14,41 +14,82 @@ class TaskItem extends ConsumerWidget {
       key: Key(task.id),
       direction: DismissDirection.endToStart,
       background: Container(
-        color: Colors.red,
+        decoration: BoxDecoration(
+          color: const Color(0xFFEF4444),
+          borderRadius: BorderRadius.circular(18),
+        ),
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: const Icon(Icons.delete, color: Colors.white),
+        child: const Icon(Icons.delete_outline, color: Colors.white),
       ),
       onDismissed: (direction) {
         ref.read(taskProvider.notifier).removeTask(task.id);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('${task.description} deleted')),
+          SnackBar(content: Text('${task.description} gelöscht')),
         );
       },
-      child: ListTile(
-        leading: Checkbox(
-          value: task.isCompleted,
-          onChanged: (value) {
-            ref.read(taskProvider.notifier).toggleTaskCompletion(task.id);
-          },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        decoration: BoxDecoration(
+          color: task.isCompleted ? const Color(0xFFD1FAE5) : Colors.white,
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: const [
+            BoxShadow(color: Color(0x0F000000), blurRadius: 16, offset: Offset(0, 8)),
+          ],
         ),
-        title: Text(
-          task.description,
-          style: TextStyle(
-            decoration:
-                task.isCompleted ? TextDecoration.lineThrough : null,
-            color: task.isCompleted ? Colors.grey : null,
+        child: ListTile(
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          leading: CircleAvatar(
+            backgroundColor: task.isCompleted ? const Color(0xFFD1FAE5) : const Color(0xFFFFF7ED),
+            child: Text(
+              '${task.completedToday}/${task.dailyLimit}',
+              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900),
+            ),
           ),
-        ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-          decoration: BoxDecoration(
-            color: task.isCompleted ? Colors.green : Colors.orange,
-            borderRadius: BorderRadius.circular(12),
+          title: Text(
+            task.description,
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+              color: task.isCompleted ? Colors.black54 : Colors.black87,
+            ),
           ),
-          child: Text(
-            '${task.points} pts',
-            style: const TextStyle(color: Colors.white),
+          subtitle: Text(
+            '${task.categoryTitle} · ${task.recurrenceLabel} · heute ${task.completedToday}/${task.dailyLimit}',
+            style: TextStyle(color: task.isCompleted ? const Color(0xFF047857) : Colors.black54),
+          ),
+          trailing: Wrap(
+            spacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              IconButton(
+                onPressed: task.canCompleteMore
+                    ? () => ref.read(taskProvider.notifier).completeTask(task.id)
+                    : null,
+                icon: const Icon(Icons.add_circle_outline),
+                color: const Color(0xFF047857),
+                tooltip: 'Erledigt',
+              ),
+              IconButton(
+                onPressed: task.completedToday > 0
+                    ? () => ref.read(taskProvider.notifier).undoTaskCompletion(task.id)
+                    : null,
+                icon: const Icon(Icons.undo_outlined),
+                color: const Color(0xFFB45309),
+                tooltip: 'Rückgängig',
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: task.isCompleted ? const Color(0xFF047857) : const Color(0xFFF59E0B),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '+${task.points}',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900),
+                ),
+              ),
+            ],
           ),
         ),
       ),

@@ -1,80 +1,60 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../models/task.dart';
-import '../provider/task_provider.dart';
-import '../widgets/task_item.dart';
-import '../dialogs/add_task_dialog.dart';
 
-class HomeScreen extends ConsumerStatefulWidget {
+import 'dashboard_screen.dart';
+import 'goals_screen.dart';
+import 'history_screen.dart';
+import 'manage_screen.dart';
+
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+  State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends ConsumerState<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen> {
+  int _index = 0;
+
+  final _pages = const [
+    DashboardScreen(),
+    GoalsScreen(),
+    ManageScreen(),
+    HistoryScreen(),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final tasks = ref.watch(taskProvider);
-    final totalPoints = tasks.fold(0, (sum, task) => task.isCompleted ? sum + task.points : sum);
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Chores & Savings'),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.add),
-            onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) => const AddTaskDialog(),
-              );
-            },
-          ),
-        ],
+      backgroundColor: const Color(0xFFF4F7FB),
+      body: IndexedStack(
+        index: _index,
+        children: _pages,
       ),
-      body: Column(
-        children: [
-          // Summary Card
-          Card(
-            margin: const EdgeInsets.all(16),
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Text(
-                    'Total Points Earned',
-                    style: TextStyle(fontSize: 18),
-                  ),
-                  Text(
-                    '$totalPoints pts',
-                    style: const TextStyle(
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.green,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _index,
+        onDestinationSelected: (index) => setState(() => _index = index),
+        height: 68,
+        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Übersicht',
           ),
-          // Tasks List
-          Expanded(
-            child: tasks.isEmpty
-                ? const Center(
-                    child: Text(
-                      'No tasks yet. Add a task to get started!',
-                      style: TextStyle(fontSize: 16, color: Colors.grey),
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: tasks.length,
-                    itemBuilder: (context, index) {
-                      final task = tasks[index];
-                      return TaskItem(task: task);
-                    },
-                  ),
+          NavigationDestination(
+            icon: Icon(Icons.emoji_events_outlined),
+            selectedIcon: Icon(Icons.emoji_events),
+            label: 'Ziele',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.tune_outlined),
+            selectedIcon: Icon(Icons.tune),
+            label: 'Verwaltung',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.receipt_long_outlined),
+            selectedIcon: Icon(Icons.receipt_long),
+            label: 'Verlauf',
           ),
         ],
       ),
