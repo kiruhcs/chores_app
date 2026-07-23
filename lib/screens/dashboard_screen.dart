@@ -20,6 +20,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).width < 390;
     final state = ref.watch(taskProvider);
     final nextGoal = state.nextGoal;
     final categoryExists = state.categories.any((item) => item.id == _selectedCategoryId);
@@ -49,19 +50,20 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               availablePoints: state.availablePoints,
               totalSavedPoints: state.totalSavedPoints,
               nextGoal: nextGoal,
+              compact: isCompact,
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 16, isCompact ? 14 : 20, 0),
               child: _SectionShell(
-                title: 'Kategorie wählen',
-                subtitle: 'Erst die Kategorie, dann die Aufgaben.',
+                title: 'Kategorie',
+                subtitle: isCompact ? null : 'Erst die Kategorie, dann die Aufgaben.',
                 child: categories.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
                         child: Text('Noch keine Kategorien angelegt.'),
                       )
                     : SizedBox(
-                        height: 126,
+                        height: isCompact ? 112 : 126,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: categories.length + 1,
@@ -71,9 +73,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                               return _CategoryCard(
                                 title: 'Alle',
                                 emoji: '🗂️',
-                                subtitle: '${state.tasks.length} Aufgaben',
+                                subtitle: '${state.tasks.length} Tasks',
                                 selected: _selectedCategoryId == 'all',
                                 accent: const Color(0xFF0F766E),
+                                compact: isCompact,
                                 onTap: () {
                                   setState(() {
                                     _selectedCategoryId = 'all';
@@ -88,9 +91,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                             return _CategoryCard(
                               title: categoryItem.title,
                               emoji: categoryItem.emoji,
-                              subtitle: '$completed/${categoryTasks.length} erledigt',
+                              subtitle: '$completed/${categoryTasks.length}',
                               selected: _selectedCategoryId == categoryItem.id,
                               accent: _categoryAccent(index - 1),
+                              compact: isCompact,
                               onTap: () {
                                 setState(() {
                                   _selectedCategoryId = categoryItem.id;
@@ -103,7 +107,7 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: Row(
                 children: [
                   Expanded(
@@ -111,7 +115,8 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       label: 'Verfügbar',
                       value: '${state.availablePoints}',
                       accent: const Color(0xFF0F766E),
-                      subtitle: 'Punkte für Ziele',
+                      subtitle: isCompact ? 'frei' : 'Punkte für Ziele',
+                      compact: isCompact,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -120,17 +125,18 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       label: 'Gespart',
                       value: '${state.totalSavedPoints}',
                       accent: const Color(0xFFD97706),
-                      subtitle: 'in Zielkonten',
+                      subtitle: isCompact ? 'Ziele' : 'in Zielkonten',
+                      compact: isCompact,
                     ),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: _SectionShell(
-                title: _selectedCategoryId == 'all' ? 'Aufgaben' : 'Aufgaben in dieser Kategorie',
-                subtitle: 'Ein Klick reicht zum Abhaken oder Zurücksetzen.',
+                title: 'Aufgaben',
+                subtitle: isCompact ? 'Tippen zum Markieren' : 'Ein Klick reicht zum Abhaken oder Zurücksetzen.',
                 child: visibleTasks.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
@@ -147,10 +153,10 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: _SectionShell(
-                title: 'Negatives Verhalten',
-                subtitle: 'Schnelle Abzüge für vorher definierte Regeln.',
+                title: 'Regeln',
+                subtitle: isCompact ? null : 'Schnelle Abzüge für vorher definierte Regeln.',
                 trailing: TextButton(
                   onPressed: () {
                     showDialog(
@@ -187,18 +193,21 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: _SectionShell(
-                title: 'Motivation',
-                subtitle: 'Der nächste große Wunsch im Blick.',
-                child: _MotivationGlasses(goals: state.goals, progressForGoal: state.progressForGoal),
+                title: 'Ziele',
+                subtitle: isCompact ? 'Fortschritt' : 'Der nächste große Wunsch im Blick.',
+                child: _MotivationGlasses(
+                  goals: state.goals,
+                  progressForGoal: state.progressForGoal,
+                ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+              padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 16),
               child: _SectionShell(
                 title: 'Letzte Aktionen',
-                subtitle: 'Was zuletzt im System passiert ist.',
+                subtitle: isCompact ? null : 'Was zuletzt im System passiert ist.',
                 child: recentActivities.isEmpty
                     ? const Padding(
                         padding: EdgeInsets.all(20),
@@ -227,6 +236,7 @@ class _CategoryCard extends StatelessWidget {
   final String subtitle;
   final bool selected;
   final Color accent;
+  final bool compact;
   final VoidCallback onTap;
 
   const _CategoryCard({
@@ -235,6 +245,7 @@ class _CategoryCard extends StatelessWidget {
     required this.subtitle,
     required this.selected,
     required this.accent,
+    required this.compact,
     required this.onTap,
   });
 
@@ -251,8 +262,8 @@ class _CategoryCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 260),
       curve: Curves.easeOutCubic,
-      width: 176,
-      padding: const EdgeInsets.all(14),
+      width: compact ? 146 : 176,
+      padding: EdgeInsets.all(compact ? 12 : 14),
       decoration: BoxDecoration(
         gradient: background,
         color: selected ? null : const Color(0xFFF8FAFC),
@@ -282,7 +293,7 @@ class _CategoryCard extends StatelessWidget {
               Row(
                 children: [
                   CircleAvatar(
-                    radius: 18,
+                    radius: compact ? 16 : 18,
                     backgroundColor: selected ? Colors.white.withValues(alpha: 0.20) : accent.withValues(alpha: 0.12),
                     child: Text(emoji),
                   ),
@@ -304,16 +315,18 @@ class _CategoryCard extends StatelessWidget {
                     style: TextStyle(
                       color: selected ? Colors.white : const Color(0xFF0F172A),
                       fontWeight: FontWeight.w900,
-                      fontSize: 16,
+                      fontSize: compact ? 14 : 16,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: selected ? Colors.white.withValues(alpha: 0.84) : const Color(0xFF475569),
                       fontWeight: FontWeight.w600,
-                      fontSize: 12,
+                      fontSize: compact ? 11 : 12,
                     ),
                   ),
                 ],
@@ -341,20 +354,22 @@ class _HeroHeader extends StatelessWidget {
   final int availablePoints;
   final int totalSavedPoints;
   final Goal? nextGoal;
+  final bool compact;
 
   const _HeroHeader({
     required this.availablePoints,
     required this.totalSavedPoints,
     required this.nextGoal,
+    required this.compact,
   });
 
   @override
   Widget build(BuildContext context) {
-    final nextGoalText = nextGoal == null ? 'Alle Ziele erreicht' : 'Nächstes Ziel: ${nextGoal!.title}';
+    final nextGoalText = nextGoal == null ? 'Alle Ziele erreicht' : 'Nächstes: ${nextGoal!.title}';
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
+      padding: EdgeInsets.fromLTRB(compact ? 14 : 20, 18, compact ? 14 : 20, 18),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF12313B), Color(0xFF2F6B73), Color(0xFF3F8A7D)],
@@ -374,11 +389,12 @@ class _HeroHeader extends StatelessWidget {
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w900,
+                  fontSize: compact ? 24 : null,
                 ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Heute werden Punkte verdient und Ziele näher.',
+            compact ? 'Heute Punkte sammeln.' : 'Heute werden Punkte verdient und Ziele näher.',
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 16),
@@ -407,6 +423,7 @@ class _HeroHeader extends StatelessWidget {
             style: TextStyle(
               color: Colors.white.withValues(alpha: 0.92),
               fontWeight: FontWeight.w700,
+              fontSize: compact ? 13 : 14,
             ),
           ),
         ],
@@ -456,18 +473,20 @@ class _StatCard extends StatelessWidget {
   final String value;
   final String subtitle;
   final Color accent;
+  final bool compact;
 
   const _StatCard({
     required this.label,
     required this.value,
     required this.subtitle,
     required this.accent,
+    required this.compact,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(compact ? 12 : 16),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
@@ -483,15 +502,16 @@ class _StatCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
-          const SizedBox(height: 10),
+          SizedBox(height: compact ? 6 : 10),
           Text(
             value,
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
                   color: accent,
                   fontWeight: FontWeight.w900,
+                  fontSize: compact ? 26 : null,
                 ),
           ),
-          const SizedBox(height: 4),
+          SizedBox(height: compact ? 2 : 4),
           Text(subtitle),
         ],
       ),
@@ -501,7 +521,7 @@ class _StatCard extends StatelessWidget {
 
 class _SectionShell extends StatelessWidget {
   final String title;
-  final String subtitle;
+  final String? subtitle;
   final Widget child;
   final Widget? trailing;
 
@@ -527,7 +547,7 @@ class _SectionShell extends StatelessWidget {
         ],
       ),
       child: Padding(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -543,15 +563,17 @@ class _SectionShell extends StatelessWidget {
                               fontWeight: FontWeight.w900,
                             ),
                       ),
-                      const SizedBox(height: 4),
-                      Text(subtitle),
+                      if (subtitle != null) ...[
+                        const SizedBox(height: 4),
+                        Text(subtitle!),
+                      ],
                     ],
                   ),
                 ),
                 if (trailing != null) trailing!,
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             child,
           ],
         ),
@@ -612,6 +634,7 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
   Widget build(BuildContext context) {
     final clamped = widget.progress.clamp(0, 1).toDouble();
     final palette = _goalGlassPalette(widget.index);
+    final compact = MediaQuery.sizeOf(context).width < 390;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -619,7 +642,7 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
         final shimmer = _controller.value;
         final fillValue = Curves.easeOutCubic.transform(clamped);
         return Container(
-          height: 198,
+          height: compact ? 174 : 198,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
             boxShadow: const [
@@ -704,7 +727,7 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                 ),
                 Positioned.fill(
                   child: Padding(
-                      padding: const EdgeInsets.all(20),
+                      padding: EdgeInsets.all(compact ? 14 : 20),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -713,15 +736,17 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                           children: [
                             Transform.scale(
                                 scale: 0.96 + (0.05 * (shimmer < 0.5 ? shimmer * 2 : (1 - shimmer) * 2)),
-                                child: Text(widget.goal.emoji, style: const TextStyle(fontSize: 24)),
+                                child: Text(widget.goal.emoji, style: TextStyle(fontSize: compact ? 20 : 24)),
                             ),
                               const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 widget.goal.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   color: Colors.white,
-                                    fontSize: 20,
+                                  fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                 ),
                               ),
@@ -751,16 +776,16 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                                 const Icon(Icons.water_drop_outlined, color: Color(0xFFFFF1C1), size: 16),
                                 const SizedBox(width: 6),
                                 Text(
-                                  '${widget.goal.savedPoints} / ${widget.goal.targetPoints} Punkte erreicht',
+                                  '${widget.goal.savedPoints}/${widget.goal.targetPoints}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.96),
-                                    fontSize: 14,
+                                    fontSize: compact ? 12 : 13,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 10),
+                            SizedBox(height: compact ? 8 : 10),
                             ClipRRect(
                               borderRadius: BorderRadius.circular(999),
                               child: AnimatedContainer(
@@ -918,6 +943,28 @@ class _MotivationGlasses extends StatelessWidget {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final isCompact = constraints.maxWidth < 420;
+        if (isCompact) {
+          final cardWidth = constraints.maxWidth * 0.78;
+          return SizedBox(
+            height: 188,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              itemCount: visibleGoals.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 10),
+              itemBuilder: (context, index) {
+                return SizedBox(
+                  width: cardWidth,
+                  child: _GoalGlassCard(
+                    goal: visibleGoals[index],
+                    progress: progressForGoal(visibleGoals[index]),
+                    index: index,
+                  ),
+                );
+              },
+            ),
+          );
+        }
         final cardWidth = (constraints.maxWidth - 16) / 3;
         return Row(
           children: [

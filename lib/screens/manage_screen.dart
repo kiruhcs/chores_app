@@ -16,15 +16,16 @@ class ManageScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isCompact = MediaQuery.sizeOf(context).width < 390;
     final state = ref.watch(taskProvider);
 
     return SafeArea(
       child: ListView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 16, isCompact ? 14 : 20, 22),
         children: [
           Container(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(isCompact ? 14 : 20),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
                 colors: [Color(0xFF12313B), Color(0xFF2F6B73), Color(0xFF4A7F7C)],
@@ -46,7 +47,7 @@ class ManageScreen extends ConsumerWidget {
                 const SizedBox(height: 8),
                 Text(
                   'Aufgaben, Ziele und Verhaltensregeln für Eltern pflegen.',
-                  style: TextStyle(color: Colors.white.withValues(alpha: 0.86)),
+                  style: TextStyle(color: Colors.white.withValues(alpha: 0.86), fontSize: isCompact ? 13 : 14),
                 ),
               ],
             ),
@@ -56,6 +57,7 @@ class ManageScreen extends ConsumerWidget {
             title: 'Kategorien',
             subtitle: 'Erst Kategorien, dann die Aufgaben darunter.',
             addLabel: 'Neue Kategorie',
+            compact: isCompact,
             onAdd: () {
               showDialog(context: context, builder: (_) => const TaskCategoryDialog());
             },
@@ -75,6 +77,7 @@ class ManageScreen extends ConsumerWidget {
             title: 'Aufgaben',
             subtitle: 'Belohnte Haushaltsaufgaben',
             addLabel: 'Neue Aufgabe',
+            compact: isCompact,
             onAdd: () {
               showDialog(context: context, builder: (_) => const TaskDialog());
             },
@@ -94,6 +97,7 @@ class ManageScreen extends ConsumerWidget {
             title: 'Ziele',
             subtitle: 'Wünsche und Ersparnisse',
             addLabel: 'Neues Ziel',
+            compact: isCompact,
             onAdd: () {
               showDialog(context: context, builder: (_) => const GoalDialog());
             },
@@ -113,6 +117,7 @@ class ManageScreen extends ConsumerWidget {
             title: 'Negatives Verhalten',
             subtitle: 'Wertigkeiten für Abzüge definieren',
             addLabel: 'Neue Regel',
+            compact: isCompact,
             onAdd: () {
               showDialog(context: context, builder: (_) => const BehaviorRuleDialog());
             },
@@ -137,6 +142,7 @@ class _ManageSection<T> extends StatelessWidget {
   final String title;
   final String subtitle;
   final String addLabel;
+  final bool compact;
   final VoidCallback onAdd;
   final List<T> items;
   final String emptyLabel;
@@ -146,6 +152,7 @@ class _ManageSection<T> extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.addLabel,
+    required this.compact,
     required this.onAdd,
     required this.items,
     required this.emptyLabel,
@@ -155,7 +162,7 @@ class _ManageSection<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(compact ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(26),
@@ -174,15 +181,22 @@ class _ManageSection<T> extends StatelessWidget {
                   children: [
                     Text(title, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
                     const SizedBox(height: 4),
-                    Text(subtitle),
+                    if (!compact) Text(subtitle),
                   ],
                 ),
               ),
-              FilledButton.tonalIcon(
-                onPressed: onAdd,
-                icon: const Icon(Icons.add),
-                label: Text(addLabel),
-              ),
+              if (compact)
+                IconButton(
+                  onPressed: onAdd,
+                  icon: const Icon(Icons.add_circle_outline),
+                  tooltip: addLabel,
+                )
+              else
+                FilledButton.tonalIcon(
+                  onPressed: onAdd,
+                  icon: const Icon(Icons.add),
+                  label: Text(addLabel),
+                ),
             ],
           ),
           const SizedBox(height: 14),
@@ -230,13 +244,13 @@ class _TaskRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: CircleAvatar(
           backgroundColor: _manageAccent(index).withValues(alpha: 0.18),
           child: Text(task.isRecurring ? '🔁' : '✅'),
         ),
         title: Text(task.description, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${task.categoryTitle} · ${task.recurrenceLabel} · ${task.points} Punkte'),
+        subtitle: Text('${task.categoryTitle} · ${task.points} P'),
         trailing: Wrap(
           spacing: 4,
           children: [
@@ -272,13 +286,13 @@ class _CategoryRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: CircleAvatar(
           backgroundColor: _manageAccent(index).withValues(alpha: 0.2),
           child: Text(category.emoji),
         ),
         title: Text(category.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('Kategorie für Aufgaben · ${index + 1}. Platz'),
+        subtitle: Text('Kategorie ${index + 1}'),
         trailing: Wrap(
           spacing: 4,
           children: [
@@ -301,7 +315,6 @@ class _GoalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final progress = goal.savedPoints / goal.targetPoints;
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -315,13 +328,13 @@ class _GoalRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFFDE68A),
           child: Text(goal.emoji),
         ),
         title: Text(goal.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${goal.savedPoints} / ${goal.targetPoints} Punkte'),
+        subtitle: Text('${goal.savedPoints}/${goal.targetPoints} P'),
         trailing: SizedBox(
           width: 110,
           child: Row(
@@ -387,13 +400,13 @@ class _BehaviorRow extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
         leading: CircleAvatar(
           backgroundColor: const Color(0xFFFCA5A5),
           child: Text(rule.emoji),
         ),
         title: Text(rule.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        subtitle: Text('${rule.points} Punkte'),
+        subtitle: Text('${rule.points} P'),
         trailing: Wrap(
           spacing: 4,
           children: [

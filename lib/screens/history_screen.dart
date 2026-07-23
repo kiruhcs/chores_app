@@ -16,6 +16,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).width < 390;
     final state = ref.watch(taskProvider);
     final entries = _filter == null
         ? state.activityEntries
@@ -28,12 +29,12 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     return SafeArea(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 16, isCompact ? 14 : 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(20),
+              padding: EdgeInsets.all(isCompact ? 14 : 20),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
                   colors: [Color(0xFF12313B), Color(0xFF2F6B73), Color(0xFF2563EB)],
@@ -54,17 +55,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Alle Belohnungen, Abzüge und Einzahlungen transparent nachvollziehen.',
+                    isCompact ? 'Belohnungen und Abzüge im Blick.' : 'Alle Belohnungen, Abzüge und Einzahlungen transparent nachvollziehen.',
                     style: TextStyle(color: Colors.white.withValues(alpha: 0.88)),
                   ),
                   const SizedBox(height: 16),
                   Row(
                     children: [
-                      Expanded(child: _StatPill(label: 'Belohnungen', value: rewardCount.toString(), color: const Color(0xFF047857))),
+                      Expanded(child: _StatPill(label: 'Plus', value: rewardCount.toString(), color: const Color(0xFF047857))),
                       const SizedBox(width: 10),
-                      Expanded(child: _StatPill(label: 'Abzüge', value: penaltyCount.toString(), color: const Color(0xFFB91C1C))),
+                      Expanded(child: _StatPill(label: 'Minus', value: penaltyCount.toString(), color: const Color(0xFFB91C1C))),
                       const SizedBox(width: 10),
-                      Expanded(child: _StatPill(label: 'Einzahlungen', value: allocationCount.toString(), color: const Color(0xFFD97706))),
+                      Expanded(child: _StatPill(label: 'Sparen', value: allocationCount.toString(), color: const Color(0xFFD97706))),
                     ],
                   ),
                 ],
@@ -81,17 +82,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   onTap: () => setState(() => _filter = null),
                 ),
                 _FilterChip(
-                  label: 'Belohnungen',
+                  label: isCompact ? 'Plus' : 'Belohnungen',
                   selected: _filter == ActivityType.reward,
                   onTap: () => setState(() => _filter = ActivityType.reward),
                 ),
                 _FilterChip(
-                  label: 'Abzüge',
+                  label: isCompact ? 'Minus' : 'Abzüge',
                   selected: _filter == ActivityType.penalty,
                   onTap: () => setState(() => _filter = ActivityType.penalty),
                 ),
                 _FilterChip(
-                  label: 'Einzahlungen',
+                  label: isCompact ? 'Sparen' : 'Einzahlungen',
                   selected: _filter == ActivityType.allocation,
                   onTap: () => setState(() => _filter = ActivityType.allocation),
                 ),

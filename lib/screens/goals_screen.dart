@@ -10,19 +10,21 @@ class GoalsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final isCompact = MediaQuery.sizeOf(context).width < 390;
     final state = ref.watch(taskProvider);
     final goals = state.goals;
 
     return SafeArea(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
+        padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 16, isCompact ? 14 : 20, 20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _Header(
               availablePoints: state.availablePoints,
               totalSavedPoints: state.totalSavedPoints,
+              compact: isCompact,
               onAddGoal: () {
                 showDialog(
                   context: context,
@@ -101,18 +103,20 @@ class GoalsScreen extends ConsumerWidget {
 class _Header extends StatelessWidget {
   final int availablePoints;
   final int totalSavedPoints;
+  final bool compact;
   final VoidCallback onAddGoal;
 
   const _Header({
     required this.availablePoints,
     required this.totalSavedPoints,
+    required this.compact,
     required this.onAddGoal,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: EdgeInsets.all(compact ? 14 : 20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF12313B), Color(0xFF2F6B73), Color(0xFFF39B34)],
@@ -138,17 +142,20 @@ class _Header extends StatelessWidget {
               FilledButton.tonalIcon(
                 onPressed: onAddGoal,
                 icon: const Icon(Icons.add),
-                label: const Text('Neu'),
+                label: Text(compact ? 'Neu' : 'Neu'),
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: compact ? 10 : 16),
           Text(
-            'Verfügbare Punkte: $availablePoints',
-            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800),
+            compact ? 'Verfügbar: $availablePoints' : 'Verfügbare Punkte: $availablePoints',
+            style: TextStyle(color: Colors.white, fontSize: compact ? 16 : 18, fontWeight: FontWeight.w800),
           ),
           const SizedBox(height: 6),
-          Text('Bereits für Wünsche gespart: $totalSavedPoints', style: TextStyle(color: Colors.white.withValues(alpha: 0.9))),
+          Text(
+            compact ? 'Gespart: $totalSavedPoints' : 'Bereits für Wünsche gespart: $totalSavedPoints',
+            style: TextStyle(color: Colors.white.withValues(alpha: 0.9)),
+          ),
         ],
       ),
     );
@@ -172,11 +179,12 @@ class _GoalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = MediaQuery.sizeOf(context).width < 390;
     final remaining = (goal.targetPoints - goal.savedPoints).clamp(0, goal.targetPoints);
     final completed = goal.savedPoints >= goal.targetPoints;
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: EdgeInsets.all(isCompact ? 14 : 18),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(26),
@@ -201,10 +209,12 @@ class _GoalCard extends StatelessWidget {
                   children: [
                     Text(
                       goal.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
                     ),
                     const SizedBox(height: 4),
-                    Text(completed ? 'Ziel erreicht' : '$remaining Punkte fehlen noch'),
+                    Text(completed ? 'Ziel erreicht' : '$remaining Punkte fehlen'),
                   ],
                 ),
               ),
@@ -225,21 +235,21 @@ class _GoalCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          Text('${goal.savedPoints} / ${goal.targetPoints} Punkte erreicht'),
+          Text(isCompact ? '${goal.savedPoints}/${goal.targetPoints}' : '${goal.savedPoints} / ${goal.targetPoints} Punkte erreicht'),
           const SizedBox(height: 14),
           Wrap(
-            spacing: 10,
-            runSpacing: 10,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               FilledButton.icon(
                 onPressed: availablePoints <= 0 ? null : onAllocate,
                 icon: const Icon(Icons.savings_outlined),
-                label: const Text('Einzahlen'),
+                label: Text(isCompact ? 'Einz.' : 'Einzahlen'),
               ),
               OutlinedButton.icon(
                 onPressed: onEdit,
                 icon: const Icon(Icons.tune),
-                label: const Text('Bearbeiten'),
+                label: Text(isCompact ? 'Bearb.' : 'Bearbeiten'),
               ),
             ],
           ),
