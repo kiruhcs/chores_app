@@ -43,13 +43,16 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
     return SafeArea(
       child: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.only(bottom: 24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Header with greeting and points - compact, icon-focused
             _HeroHeader(
               availablePoints: state.availablePoints,
               totalSavedPoints: state.totalSavedPoints,
               nextGoal: nextGoal,
+<<<<<<< Updated upstream
               compact: isCompact,
             ),
             Padding(
@@ -100,13 +103,64 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                                   _selectedCategoryId = categoryItem.id;
                                 });
                               },
-                            );
-                          },
-                        ),
-                      ),
-              ),
+=======
+              nextGoalProgress: nextGoal != null ? state.progressForGoal(nextGoal!) : 0.0,
             ),
+            
+            // Category selector - horizontal scroll with big icons
+            if (categories.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(Icons.category_outlined, size: 20, color: const Color(0xFF475569)),
+                        const SizedBox(width: 8),
+                        Text('Kategorie', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                      height: 100,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: categories.length + 1,
+                        separatorBuilder: (_, __) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return _CategoryPill(
+                              icon: Icons.apps_rounded,
+                              label: 'Alle',
+                              count: state.tasks.length.toString(),
+                              selected: _selectedCategoryId == 'all',
+                              color: const Color(0xFF0F766E),
+                              onTap: () => setState(() => _selectedCategoryId = 'all'),
+>>>>>>> Stashed changes
+                            );
+                          }
+                          final cat = categories[index - 1];
+                          final catTasks = state.tasks.where((t) => t.categoryId == cat.id).toList();
+                          final done = catTasks.where((t) => t.isCompleted).length;
+                          return _CategoryPill(
+                            icon: cat.emoji, // emoji as icon
+                            label: cat.title,
+                            count: '$done/${catTasks.length}',
+                            selected: _selectedCategoryId == cat.id,
+                            color: _categoryAccent(index - 1),
+                            onTap: () => setState(() => _selectedCategoryId = cat.id),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+            // Points summary - two big icon cards
             Padding(
+<<<<<<< Updated upstream
               padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: Row(
                 children: [
@@ -128,10 +182,84 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                       subtitle: isCompact ? 'Ziele' : 'in Zielkonten',
                       compact: isCompact,
                     ),
+=======
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  Expanded(child: _PointsCard(
+                    icon: Icons.stars_rounded,
+                    label: 'Verfügbar',
+                    value: state.availablePoints,
+                    color: const Color(0xFF0F766E),
+                    subtitle: 'für Ziele',
+                  )),
+                  const SizedBox(width: 12),
+                  Expanded(child: _PointsCard(
+                    icon: Icons.savings_rounded,
+                    label: 'Gespart',
+                    value: state.totalSavedPoints,
+                    color: const Color(0xFFD97706),
+                    subtitle: 'in Zielen',
+                  )),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Tasks - clean list with big tap targets
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.checklist_rtl_rounded, size: 20, color: const Color(0xFF475569)),
+                  const SizedBox(width: 8),
+                  Text(_selectedCategoryId == 'all' ? 'Aufgaben' : 'Aufgaben in dieser Kategorie', 
+                       style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                ],
+              ),
+            ),
+            if (visibleTasks.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: _EmptyState(
+                  icon: Icons.task_alt_outlined,
+                  title: 'Keine Aufgaben',
+                  subtitle: _selectedCategoryId == 'all' 
+                      ? 'Füge in "Verwalten" Aufgaben hinzu' 
+                      : 'Diese Kategorie hat noch keine Aufgaben',
+                ),
+              )
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: visibleTasks.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 8),
+                itemBuilder: (_, i) => TaskItem(task: visibleTasks[i]),
+              ),
+
+            const SizedBox(height: 16),
+
+            // Negative behavior - icon chips
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.warning_amber_rounded, size: 20, color: const Color(0xFFEA580C)),
+                  const SizedBox(width: 8),
+                  Expanded(child: Text('Negatives Verhalten', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800))),
+                  IconButton(
+                    icon: const Icon(Icons.add_circle_outline, size: 22),
+                    onPressed: () => showDialog(context: context, builder: (_) => const BehaviorRuleDialog()),
+                    tooltip: 'Regel hinzufügen',
+>>>>>>> Stashed changes
                   ),
                 ],
               ),
             ),
+<<<<<<< Updated upstream
             Padding(
               padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: _SectionShell(
@@ -165,34 +293,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                     );
                   },
                   child: const Text('Neu'),
+=======
+            if (state.behaviorRules.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: _EmptyState(
+                  icon: Icons.psychology_outlined,
+                  title: 'Keine Regeln',
+                  subtitle: 'Tippe auf + um Regeln anzulegen',
                 ),
-                child: state.behaviorRules.isEmpty
-                    ? const Padding(
-                        padding: EdgeInsets.all(20),
-                        child: Text('Noch keine Regeln angelegt.'),
-                      )
-                    : Wrap(
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: state.behaviorRules
-                            .map(
-                              (rule) => _BehaviorChip(
-                                title: rule.title,
-                                emoji: rule.emoji,
-                                points: rule.points,
-                                onTap: () {
-                                  ref.read(taskProvider.notifier).logBehavior(rule.id);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('${rule.title} eingetragen')),
-                                  );
-                                },
-                              ),
-                            )
-                            .toList(),
-                      ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Wrap(
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: state.behaviorRules.map((rule) => _BehaviorIconChip(
+                    emoji: rule.emoji,
+                    label: rule.title,
+                    points: rule.points,
+                    onTap: () {
+                      ref.read(taskProvider.notifier).logBehavior(rule.id);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('${rule.title} eingetragen'), duration: const Duration(seconds: 1)),
+                      );
+                    },
+                  )).toList(),
+>>>>>>> Stashed changes
+                ),
               ),
-            ),
+
+            const SizedBox(height: 16),
+
+            // Goals - visual progress glasses
             Padding(
+<<<<<<< Updated upstream
               padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 0),
               child: _SectionShell(
                 title: 'Ziele',
@@ -201,9 +337,34 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                   goals: state.goals,
                   progressForGoal: state.progressForGoal,
                 ),
+=======
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.emoji_events_outlined, size: 20, color: const Color(0xFFF59E0B)),
+                  const SizedBox(width: 8),
+                  Text('Ziele', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                ],
+>>>>>>> Stashed changes
               ),
             ),
+            Column(
+              children: state.goals.asMap().entries.map((entry) {
+                final index = entry.key;
+                final goal = entry.value;
+                final progress = state.progressForGoal(goal);
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _GoalGlassCard(goal: goal, progress: progress, index: index),
+                );
+              }).toList(),
+            ),
+
+            const SizedBox(height: 16),
+
+            // Recent activity - compact
             Padding(
+<<<<<<< Updated upstream
               padding: EdgeInsets.fromLTRB(isCompact ? 14 : 20, 18, isCompact ? 14 : 20, 16),
               child: _SectionShell(
                 title: 'Letzte Aktionen',
@@ -221,8 +382,35 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
                           ],
                         ],
                       ),
+=======
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Icon(Icons.history_outlined, size: 20, color: const Color(0xFF475569)),
+                  const SizedBox(width: 8),
+                  Text('Letzte Aktionen', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800)),
+                ],
+>>>>>>> Stashed changes
               ),
             ),
+            if (recentActivities.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                child: _EmptyState(
+                  icon: Icons.history_outlined,
+                  title: 'Noch keine Aktivitäten',
+                  subtitle: 'Erledige Aufgaben um Punkte zu sammeln',
+                ),
+              )
+            else
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: recentActivities.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 6),
+                itemBuilder: (_, i) => _CompactActivityTile(entry: recentActivities[i]),
+              ),
           ],
         ),
       ),
@@ -230,38 +418,42 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   }
 }
 
-class _CategoryCard extends StatelessWidget {
-  final String title;
-  final String emoji;
-  final String subtitle;
+/// Category pill - big tap target, emoji/icon centered, minimal text
+class _CategoryPill extends StatelessWidget {
+  final dynamic icon; // IconData or String (emoji)
+  final String label;
+  final String count;
   final bool selected;
+<<<<<<< Updated upstream
   final Color accent;
   final bool compact;
+=======
+  final Color color;
+>>>>>>> Stashed changes
   final VoidCallback onTap;
 
-  const _CategoryCard({
-    required this.title,
-    required this.emoji,
-    required this.subtitle,
+  const _CategoryPill({
+    required this.icon,
+    required this.label,
+    required this.count,
     required this.selected,
+<<<<<<< Updated upstream
     required this.accent,
     required this.compact,
+=======
+    required this.color,
+>>>>>>> Stashed changes
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final background = selected
-        ? LinearGradient(
-            colors: [accent.withValues(alpha: 0.94), accent.withValues(alpha: 0.72)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          )
-        : null;
-
+    final isEmoji = icon is String;
+    
     return AnimatedContainer(
-      duration: const Duration(milliseconds: 260),
+      duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
+<<<<<<< Updated upstream
       width: compact ? 146 : 176,
       padding: EdgeInsets.all(compact ? 12 : 14),
       decoration: BoxDecoration(
@@ -281,11 +473,15 @@ class _CategoryCard extends StatelessWidget {
               ]
             : const [],
       ),
+=======
+      width: 110,
+>>>>>>> Stashed changes
       child: Material(
         color: Colors.transparent,
         child: InkWell(
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.circular(20),
           onTap: onTap,
+<<<<<<< Updated upstream
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -317,8 +513,65 @@ class _CategoryCard extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                       fontSize: compact ? 14 : 16,
                     ),
+=======
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: selected
+                  ? LinearGradient(
+                      colors: [color.withValues(alpha: 0.9), color.withValues(alpha: 0.7)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    )
+                  : null,
+              color: selected ? null : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                color: selected ? Colors.transparent : const Color(0xFFE2E8F0),
+                width: 1.5,
+              ),
+              boxShadow: selected
+                  ? [BoxShadow(color: color.withValues(alpha: 0.3), blurRadius: 12, offset: const Offset(0, 6))]
+                  : [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 8, offset: const Offset(0, 2))],
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Big icon/emoji
+                CircleAvatar(
+                  radius: 22,
+                  backgroundColor: selected 
+                      ? Colors.white.withValues(alpha: 0.2) 
+                      : color.withValues(alpha: 0.12),
+                  child: isEmoji
+                      ? Text(icon, style: const TextStyle(fontSize: 22))
+                      : Icon(icon, color: selected ? Colors.white : color, size: 24),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: selected ? Colors.white : const Color(0xFF0F172A),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+>>>>>>> Stashed changes
                   ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  count,
+                  style: TextStyle(
+                    color: selected ? Colors.white.withValues(alpha: 0.85) : const Color(0xFF64748B),
+                    fontWeight: FontWeight.w600,
+                    fontSize: 11,
+                  ),
+                ),
+                if (selected) ...[
                   const SizedBox(height: 4),
+<<<<<<< Updated upstream
                   Text(
                     subtitle,
                     maxLines: 1,
@@ -329,13 +582,293 @@ class _CategoryCard extends StatelessWidget {
                       fontSize: compact ? 11 : 12,
                     ),
                   ),
+=======
+                  Icon(Icons.check_circle, size: 14, color: Colors.white),
+>>>>>>> Stashed changes
                 ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Points card - big icon, large number, minimal text
+class _PointsCard extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int value;
+  final Color color;
+  final String subtitle;
+
+  const _PointsCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 16, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: color, size: 28),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            value.toString(),
+            style: TextStyle(
+              fontSize: 32,
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFF0F172A),
+              height: 1.0,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF475569),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            subtitle,
+            style: TextStyle(
+              fontSize: 11,
+              color: const Color(0xFF94A3B8),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Empty state with big icon, minimal text
+class _EmptyState extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  const _EmptyState({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: const Color(0xFFE2E8F0),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 32, color: const Color(0xFF64748B)),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: const Color(0xFF0F172A),
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 12,
+              color: const Color(0xFF64748B),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Behavior rule - icon chip with emoji, minimal text
+class _BehaviorIconChip extends StatelessWidget {
+  final String emoji;
+  final String label;
+  final int points;
+  final VoidCallback onTap;
+
+  const _BehaviorIconChip({
+    required this.emoji,
+    required this.label,
+    required this.points,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: const Color(0xFFFFF7ED),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(emoji, style: const TextStyle(fontSize: 20)),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFB45309),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  '${points.abs()}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                    fontSize: 11,
+                  ),
+                ),
               ),
             ],
           ),
         ),
       ),
     );
+  }
+}
+
+/// Compact activity tile - less padding, icon + one line
+class _CompactActivityTile extends StatelessWidget {
+  final ActivityEntry entry;
+
+  const _CompactActivityTile({required this.entry});
+
+  @override
+  Widget build(BuildContext context) {
+    final isPenalty = entry.type == ActivityType.penalty;
+    final isReward = entry.type == ActivityType.reward;
+    final isAllocation = entry.type == ActivityType.allocation;
+
+    IconData typeIcon;
+    Color bgColor;
+    Color textColor;
+    
+    if (isPenalty) {
+      typeIcon = Icons.remove_circle_outline;
+      bgColor = const Color(0xFFFEE2E2);
+      textColor = const Color(0xFFB91C1C);
+    } else if (isReward) {
+      typeIcon = Icons.check_circle_outline;
+      bgColor = const Color(0xFFD1FAE5);
+      textColor = const Color(0xFF047857);
+    } else {
+      typeIcon = Icons.savings_outlined;
+      bgColor = const Color(0xFFE0F2FE);
+      textColor = const Color(0xFF0369A1);
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+            child: Icon(typeIcon, size: 20, color: textColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _formatTime(entry.createdAt),
+                  style: TextStyle(fontSize: 11, color: const Color(0xFF94A3B8)),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            decoration: BoxDecoration(
+              color: textColor.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(999),
+            ),
+            child: Text(
+              '${entry.points > 0 ? '+' : ''}${entry.points}',
+              style: TextStyle(
+                color: textColor,
+                fontWeight: FontWeight.w900,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatTime(DateTime time) {
+    final hours = time.hour.toString().padLeft(2, '0');
+    final minutes = time.minute.toString().padLeft(2, '0');
+    return '$hours:$minutes';
   }
 }
 
@@ -354,22 +887,38 @@ class _HeroHeader extends StatelessWidget {
   final int availablePoints;
   final int totalSavedPoints;
   final Goal? nextGoal;
+<<<<<<< Updated upstream
   final bool compact;
+=======
+  final double nextGoalProgress; // 0.0 - 1.0
+>>>>>>> Stashed changes
 
   const _HeroHeader({
     required this.availablePoints,
     required this.totalSavedPoints,
     required this.nextGoal,
+<<<<<<< Updated upstream
     required this.compact,
+=======
+    required this.nextGoalProgress,
+>>>>>>> Stashed changes
   });
 
   @override
   Widget build(BuildContext context) {
+<<<<<<< Updated upstream
     final nextGoalText = nextGoal == null ? 'Alle Ziele erreicht' : 'Nächstes: ${nextGoal!.title}';
 
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(compact ? 14 : 20, 18, compact ? 14 : 20, 18),
+=======
+    final nextGoalText = nextGoal == null ? 'Alle Ziele erreicht 🎉' : 'Nächstes Ziel: ${nextGoal!.title}';
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+>>>>>>> Stashed changes
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF12313B), Color(0xFF2F6B73), Color(0xFF3F8A7D)],
@@ -384,6 +933,7 @@ class _HeroHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+<<<<<<< Updated upstream
           Text(
             'Hallo, Champion',
             style: Theme.of(context).textTheme.headlineMedium?.copyWith(
@@ -398,25 +948,52 @@ class _HeroHeader extends StatelessWidget {
             style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: Colors.white.withValues(alpha: 0.9)),
           ),
           const SizedBox(height: 16),
+=======
+>>>>>>> Stashed changes
           Row(
             children: [
               Expanded(
-                child: _HeroMetric(
-                  label: 'Verfügbar',
-                  value: '$availablePoints',
-                  icon: Icons.stars_rounded,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hallo! 👋',
+                      style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 26,
+                          ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Sammle Punkte für deine Wünsche!',
+                      style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 14,
+                          ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _HeroMetric(
-                  label: 'Gespart',
-                  value: '$totalSavedPoints',
-                  icon: Icons.savings_outlined,
-                ),
+              // Quick points summary
+              Row(
+                children: [
+                  _MiniPointBadge(
+                    icon: Icons.stars_rounded,
+                    value: availablePoints,
+                    color: const Color(0xFF34D399),
+                  ),
+                  const SizedBox(width: 8),
+                  _MiniPointBadge(
+                    icon: Icons.savings_rounded,
+                    value: totalSavedPoints,
+                    color: const Color(0xFFFBBF24),
+                  ),
+                ],
               ),
             ],
           ),
+<<<<<<< Updated upstream
           const SizedBox(height: 14),
           Text(
             nextGoalText,
@@ -552,36 +1129,108 @@ class _SectionShell extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+=======
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+            ),
+            child: Row(
+>>>>>>> Stashed changes
               children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w900,
-                            ),
+                if (nextGoal != null) ...[
+                  Text(nextGoal!.emoji, style: const TextStyle(fontSize: 22)),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      nextGoalText,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 14,
                       ),
+<<<<<<< Updated upstream
                       if (subtitle != null) ...[
                         const SizedBox(height: 4),
                         Text(subtitle!),
                       ],
                     ],
+=======
+                    ),
+>>>>>>> Stashed changes
                   ),
-                ),
-                if (trailing != null) trailing!,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      '${(nextGoalProgress.clamp(0,1) * 100).round()}%',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 12),
+                    ),
+                  ),
+                ] else ...[
+                  const Icon(Icons.celebration_rounded, color: Color(0xFFFBBF24), size: 22),
+                  const SizedBox(width: 8),
+                  Text(
+                    nextGoalText,
+                    style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 14),
+                  ),
+                ],
               ],
             ),
+<<<<<<< Updated upstream
             const SizedBox(height: 10),
             child,
           ],
         ),
+=======
+          ),
+        ],
+>>>>>>> Stashed changes
       ),
     );
   }
 }
 
+class _MiniPointBadge extends StatelessWidget {
+  final IconData icon;
+  final int value;
+  final Color color;
+
+  const _MiniPointBadge({required this.icon, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 6),
+          Text(
+            value.toString(),
+            style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// Re-export the existing animated goal glass card classes (they're fine as-is)
 class _GoalGlassCard extends StatelessWidget {
   final Goal goal;
   final double progress;
@@ -657,11 +1306,7 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                   child: DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
-                        colors: [
-                          palette.dark,
-                          palette.mid,
-                          palette.light,
-                        ],
+                        colors: [palette.dark, palette.mid, palette.light],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -682,10 +1327,7 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [
-                              palette.fillStart,
-                              palette.fillEnd,
-                            ],
+                            colors: [palette.fillStart, palette.fillEnd],
                             begin: Alignment.topCenter,
                             end: Alignment.bottomCenter,
                           ),
@@ -776,10 +1418,17 @@ class _AnimatedGoalGlassCardState extends State<_AnimatedGoalGlassCard> with Sin
                                 const Icon(Icons.water_drop_outlined, color: Color(0xFFFFF1C1), size: 16),
                                 const SizedBox(width: 6),
                                 Text(
+<<<<<<< Updated upstream
                                   '${widget.goal.savedPoints}/${widget.goal.targetPoints}',
                                   style: TextStyle(
                                     color: Colors.white.withValues(alpha: 0.96),
                                     fontSize: compact ? 12 : 13,
+=======
+                                  '${widget.goal.savedPoints} / ${widget.goal.targetPoints} Punkte',
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.96),
+                                    fontSize: 13,
+>>>>>>> Stashed changes
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -912,14 +1561,17 @@ class _GlassHighlightPainter extends CustomPainter {
 
     final path = Path()
       ..moveTo(size.width * (0.10 + (shimmer * 0.08)), size.height * 0.08)
-      ..quadraticBezierTo(size.width * (0.36 + (shimmer * 0.18)), size.height * 0.02, size.width * (0.58 + (shimmer * 0.10)), size.height * 0.16)
-      ..quadraticBezierTo(size.width * (0.30 + (shimmer * 0.10)), size.height * 0.24, size.width * (0.10 + (shimmer * 0.08)), size.height * 0.08)
+      ..quadraticBezierTo(size.width * (0.36 + (shimmer * 0.18)), size.height * 0.02, size.width * (0.58 + (shimmer * 0.22)), size.height * 0.08)
+      ..quadraticBezierTo(size.width * (0.80 + (shimmer * 0.12)), size.height * 0.02, size.width, size.height * 0.10)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
       ..close();
 
     canvas.drawPath(path, paint);
   }
 
   @override
+<<<<<<< Updated upstream
   bool shouldRepaint(covariant _GlassHighlightPainter oldDelegate) =>
       oldDelegate.shimmer != shimmer || oldDelegate.glowColor != glowColor;
 }
@@ -1122,5 +1774,9 @@ class _ActivityTile extends StatelessWidget {
     final hours = time.hour.toString().padLeft(2, '0');
     final minutes = time.minute.toString().padLeft(2, '0');
     return '$hours:$minutes';
+=======
+  bool shouldRepaint(covariant CustomPainter oldDelegate) {
+    return oldDelegate is _GlassHighlightPainter && oldDelegate.shimmer != shimmer;
+>>>>>>> Stashed changes
   }
 }

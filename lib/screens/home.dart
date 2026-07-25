@@ -35,20 +35,34 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: (index) => setState(() => _index = index),
+<<<<<<< Updated upstream
         height: isCompact ? 62 : 68,
+=======
+        height: 64,
+>>>>>>> Stashed changes
         labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
+        indicatorColor: const Color(0xFF2F6B73).withValues(alpha: 0.12),
         destinations: const [
           NavigationDestination(
+<<<<<<< Updated upstream
             icon: Icon(Icons.dashboard_outlined),
             selectedIcon: Icon(Icons.dashboard),
             label: 'Start',
+=======
+            icon: Icon(Icons.dashboard_outlined, size: 26),
+            selectedIcon: Icon(Icons.dashboard, size: 26),
+            label: 'Home',
+            tooltip: 'Startseite',
+>>>>>>> Stashed changes
           ),
           NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events),
+            icon: Icon(Icons.emoji_events_outlined, size: 26),
+            selectedIcon: Icon(Icons.emoji_events, size: 26),
             label: 'Ziele',
+            tooltip: 'Sparziele',
           ),
           NavigationDestination(
+<<<<<<< Updated upstream
             icon: Icon(Icons.tune_outlined),
             selectedIcon: Icon(Icons.tune),
             label: 'Admin',
@@ -57,6 +71,18 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.receipt_long_outlined),
             selectedIcon: Icon(Icons.receipt_long),
             label: 'Log',
+=======
+            icon: Icon(Icons.tune_outlined, size: 26),
+            selectedIcon: Icon(Icons.tune, size: 26),
+            label: 'Verwalten',
+            tooltip: 'Aufgaben & Regeln',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.history_outlined, size: 26),
+            selectedIcon: Icon(Icons.history, size: 26),
+            label: 'Verlauf',
+            tooltip: 'Aktivitäten',
+>>>>>>> Stashed changes
           ),
         ],
       ),

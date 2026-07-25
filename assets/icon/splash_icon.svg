@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0F766E"/>
+  <text x="256" y="320" font-family="Arial, sans-serif" font-size="200" font-weight="bold" fill="white" text-anchor="middle">✅</text>
+  <text x="256" y="380" font-family="Arial, sans-serif" font-size="32" font-weight="600" fill="white" text-anchor="middle" opacity="0.9">chores_app</text>
+</svg>
